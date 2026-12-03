@@ -1,0 +1,212 @@
+% Documento de decisão do projeto final de DCA3702 (versão resumida).
+% Tema: polos regionais e rede de custo mínimo para os 167 municípios do RN.
+% A figura mapa_rn.tex é gerada por doc/gerar_figura.py.
+% Compilar: tectonic projeto.tex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[portuguese]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{newunicodechar}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[hidelinks]{hyperref}
+
+\newunicodechar{—}{\textemdash}
+\newunicodechar{–}{\textendash}
+\newunicodechar{→}{$\rightarrow$}
+\newunicodechar{≥}{$\geq$}
+\newunicodechar{≤}{$\leq$}
+\newunicodechar{≈}{$\approx$}
+\newunicodechar{²}{$^2$}
+\newunicodechar{×}{$\times$}
+
+\definecolor{azul}{HTML}{1F4E79}
+\definecolor{laranja}{HTML}{C55A11}
+\definecolor{cinza}{HTML}{595959}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+
+\setlength{\parskip}{2pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+
+\tikzset{
+  contorno/.style={draw=cinza,line width=0.55pt,line join=round},
+  agm/.style={draw=azul!70,line width=0.35pt},
+  sede/.style={draw=cinza,mark options={fill=cinza}},
+  polo/.style={circle,draw=laranja,fill=white,line width=0.5pt,inner sep=1pt,
+               minimum size=4.1mm,font=\scriptsize\bfseries,text=laranja},
+}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries Polos regionais e rede de custo mínimo\\[2pt]
+   para os 167 municípios do Rio Grande do Norte}\\[6pt]
+  {\small Projeto final de DCA3702 \quad\textperiodcentered\quad 03/12/2026
+   \quad\textperiodcentered\quad demonstração 07/12 \quad\textperiodcentered\quad entrega 09/12}
+\end{center}
+
+\section{Tema e problema}
+
+O tema inicial é polos regionais e rede de custo mínimo para os 167 municípios do Rio Grande do
+Norte. Serviços de média complexidade, distribuição de carga e infraestrutura se concentram em
+poucas sedes, e os outros municípios dependem de um trecho de estrada até uma delas. O projeto
+responde a três perguntas com os algoritmos da unidade. A primeira é qual árvore de menor comprimento
+conecta as 167 sedes, resolvida por Kruskal. A segunda é quanto a malha viária real encarece essa
+árvore em relação à linha reta, medida com Dijkstra em 167 origens, união dos caminhos e A* como
+comparação de esforço de busca. A terceira é quanto custa organizar a rede em polos, que exige a
+partição do estado e uma segunda árvore sobre os polos.
+
+O prazo define o escopo. São sete dias corridos até a entrega, com a demonstração em sala no quarto.
+
+\section{Modelo}
+
+Um nó é um município e uma aresta liga duas sedes com o comprimento que a rede teria de construir
+entre elas. O grafo é completo, com 13.861 arestas, e a árvore usa 166.
+
+O ponto que representa o município e o peso da aresta são as duas escolhas que mudam os números.
+A mediana das arestas aceitas é de 13,2 km, então trocar o centroide do polígono pela sede municipal
+altera a árvore. A recomendação é a sede municipal, com o centroide mantido como segunda versão
+para medir a sensibilidade.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm} L L@{}}
+\toprule
+\textbf{Peso} & \textbf{O que mede} & \textbf{Consequência} \\
+\midrule
+Geodésica & Distância em linha reta entre sedes & Subestima a obra; serve de linha de base e de heurística para o A* \\
+Rodoviária & Menor caminho pela malha viária existente & É o custo que interessa; exige baixar a malha do estado \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Quando as ligações seguem estradas que já existem, trechos compartilhados contam uma vez só, e o
+comprimento da obra fica menor que a soma das 166 ligações. O repositório de referência mede esse
+efeito no campus da UFRN, onde 3,91 km de ligações viram 3,43 km de calçada a cobrir, 12\% menos.
+Ligar um subconjunto de pontos por dentro de um grafo é o problema da árvore de Steiner, e a união dos
+caminhos das arestas da árvore é a aproximação clássica, com custo no máximo o dobro do ótimo.
+
+Os números já calculados sobre os centroides municipais, com distância geodésica, servem de linha de
+base. A árvore tem 2.365,9 km em 166 arestas, a mediana é de 13,2 km, a maior aresta é de 33,7 km entre
+Baraúna e Mossoró, 47 municípios terminam como folha e Kruskal examina 886 das 13.861 arestas antes de
+fechar. Com o peso rodoviário, a mesma conta sobe para 3.439,7 km, 1,45 vez a linha de base: o desvio
+por par tem mediana de 1,25, mas a árvore deixa de usar pares vizinhos e passa a usar caminhos mais
+longos. A mediana das arestas vai a 19,5 km, a maior a 43,6 km entre Equador e Santana do Seridó, 52
+municípios ficam como folha e Kruskal examina 821 arestas. A malha dirigida tem 2,55 milhões de arcos:
+ida sempre, volta só quando a via não é mão única (75.944 trechos). Como o custo do projeto é simétrico,
+cada par usa o menor dos dois sentidos; a assimetria tem mediana de 82 m e máxima de 12,2 km, e com o
+maior sentido a árvore iria a 3.454,8 km, 0,4\% acima. Cada centroide é ligado ao nó de via mais
+próximo, com mediana de 333 m e máximo de 3,8 km em Porto do Mangue.
+
+\section{Polos}
+
+Com polos, cada município se liga a um polo e os polos se ligam entre si por uma espinha dorsal
+obtida por Kruskal. O custo é a soma das estrelas mais a espinha dorsal,
+\[
+C = \sum_{u \in V} d(u,\mathrm{polo}(u)) + \sum_{e \in T_P} w(e),
+\]
+com $T_P$ a árvore sobre os $k$ polos e $k-1$ arestas. O custo total cresce, porque a ligação de cada município deixa de ser
+escolhida e passa a ser determinada pela partição. Três definições de polo são defensáveis, e cada
+uma produz um número diferente.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedleft\arraybackslash}p{1.7cm} >{\raggedleft\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}p{4.4cm}@{}}
+\toprule
+\textbf{Definição} & \textbf{Critério} & \textbf{Custo} & \textbf{Raio} & \textbf{Problema} \\
+\midrule
+11 regiões imediatas do IBGE & Partição oficial & 5.500,6 km & 71,3 km & Regiões de 9 a 34 municípios \\
+$k$-center, $k=11$ & Minimiza a maior distância & 6.490,1 km & 68,0 km & Polos na borda do estado, sem função administrativa \\
+$k$-median, $k=11$ & Minimiza a soma das distâncias & 5.006,7 km & 58,1 km & Deixa Natal fora \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Os custos desta tabela usam a linha de base geodésica. Com o peso rodoviário os três critérios sobem e
+os polos escolhidos mudam, então a comparação só fecha depois que o ponto do nó for decidido; a figura
+da árvore rodoviária mostra o tamanho da diferença no caso sem polos.
+
+A hierarquia do IBGE custa 132\% mais que a árvore pura (5.500,6 km contra 2.365,9 km), e esse
+percentual mede o preço do critério organizacional. A conta usa a mesma regra das outras linhas, em que
+cada município se liga ao polo mais próximo; obrigar cada município a usar a sede da sua região eleva o
+custo para 6.300,4 km e o raio para 112,9 km, porque 31 municípios estão mais perto de outro polo. O $k$-center escolhe Venha-Ver, Baía Formosa e Monte das Gameleiras, porque minimiza
+o pior caso, critério distinto do que define um polo administrativo. O $k$-median escolhe Goianinha e Lagoa Salgada
+e não escolhe Natal, porque a soma das distâncias cai mais com polos cercados de municípios
+próximos. O guloso do $k$-center garante raio no máximo o dobro do ótimo, não o ótimo, e por isso o
+$k$-median guloso pode terminar com raio menor, como acontece aqui (58,1 km contra 68,0 km). Com o
+número de polos livre, o custo cai rápido até 15 polos (5.304 km de custo, raio de 58,6 km) e depois
+se aproxima da árvore pura.
+
+A recomendação é usar as 11 regiões do IBGE como referência, porque a partição é pública, citável e
+não depende de heurística, e deixar $k$-center e $k$-median como cenários no controle da página.
+
+\begin{figure}[H]
+\centering
+\input{mapa_rn}
+\caption{As 167 sedes, a árvore geradora mínima geodésica (2.365,9 km) e os 11 polos do IBGE
+numerados como na tabela acima.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\input{mapa_rn_rodoviario}
+\caption{A árvore com pesos rodoviários (3.439,7 km). As linhas são os caminhos mínimos reais sobre a
+malha do OpenStreetMap, com as mãos únicas respeitadas, e não retas entre sedes.}
+\end{figure}
+
+\section{Algoritmos}
+
+Dijkstra alimenta todo o resto, porque 167 buscas, uma por sede, produzem a matriz com os 13.861
+pares distintos. A* resolve a mesma pergunta visitando menos nós e devolve o mesmo comprimento, porque com
+peso em comprimento a distância em linha reta nunca supera a rodoviária; no repositório de referência
+essa diferença é de 765 nós contra 159 numa malha de 4.334. Se o peso virar tempo e alguma travessia
+for feita por balsa, a linha reta deixa de ser limite inferior e a comparação perde valor. Kruskal
+ordena as arestas e aceita as 166 que não fecham ciclo, e Prim confere o mesmo comprimento por outro
+caminho. A união dos caminhos converte a árvore de pares na rede que se constrói.
+
+\section{Entrega}
+
+A página publicada pelo GitHub Pages roda a árvore animada, a troca de peso e o controle de polos no
+navegador, sobre 167 nós; a matriz de 13.861 pares e as rotas consultadas ficam pré-computadas em
+JSON, com cerca de 200 kB. Os polígonos e a lista de municípios vêm das APIs do IBGE. A malha viária vem do OpenStreetMap, sob
+licença ODbL, e já foi obtida pelo extrato PBF do estado (23 MB, 1,24 milhão de nós, 55,4 mil km de
+via) lido com pyrosm. Em 03/12/2026 o OSMnx foi testado de novo para baixar a mesma malha; o Overpass
+seguiu indisponível (tempo esgotado em \texttt{overpass-api.de} e erro 500 nos espelhos), e o extrato
+PBF continua sendo a via de obtenção.
+
+\section{Decisões pendentes}
+
+\begin{enumerate}[leftmargin=1.4em,itemsep=1pt]
+\item \textbf{Peso.} Rodoviário, com a geodésica como linha de base e heurística.
+\item \textbf{Ponto do nó.} Sede municipal, com o centroide como segunda versão.
+\item \textbf{Polo.} IBGE como referência, $k$-center e $k$-median como cenário.
+\item \textbf{Steiner.} Entra como número (união dos caminhos), sem tentar a solução exata.
+\item \textbf{A*.} Entra como comparação de nós visitados, sobre a matriz já calculada.
+\item \textbf{Controle de polos.} $k$ livre até 30, com as 11 regiões marcadas.
+\item \textbf{Unidade do custo.} Quilômetros, com reais apenas como ordem de grandeza.
+\end{enumerate}
+
+O grafo completo sobre as sedes e o uso de Kruskal estão fixos; mudar qualquer um dos dois exige
+refazer a modelagem.
+
+\section{Uso de inteligência artificial}
+
+O README precisa declarar modelo, etapa, tipo de pedido e forma de revisão. A tabela fica a cargo da
+equipe e deve ser preenchida antes da entrega.
+
+\end{document}

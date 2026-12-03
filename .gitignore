@@ -1,0 +1,8 @@
+# Dados brutos e cache: regeneráveis pelo src/malha.py
+cache/
+data/*.pbf
+
+# Python
+__pycache__/
+*.pyc
+.venv/
