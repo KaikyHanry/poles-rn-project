@@ -39,6 +39,10 @@ recalcula a matriz com Dijkstra; precisa de `pyrosm`, `scipy` e `shapely`.
 
 Os polígonos são do IBGE e os dados do OpenStreetMap usados no projeto seguem a licença ODbL.
 
-## Equipe
+## Membros
 
-A preencher com nome completo, matrícula e participação.
+| Nome | Matrícula | Participação |
+| --- | --- | --- |
+| Felipe Rocha Silva | — | — |
+| Kaiky Hanry Alencar Fernandes | — | — |
+| Ankier Jose Barreira Lima | — | — |
