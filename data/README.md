@@ -6,4 +6,4 @@
 
 A base é comunitária e não é uma publicação oficial do IBGE. A licença é MIT (texto em `LICENSE-sedes.txt`).
 
-O extrato `rn-latest.osm.pbf` não é versionado. Ele é baixado por `src/malha.py` e usa dados do OpenStreetMap, sob licença ODbL.
+O extrato `rn-latest.osm.pbf` não é versionado. Ele é baixado por `src/rede_viaria.py` e usa dados do OpenStreetMap, sob licença ODbL.

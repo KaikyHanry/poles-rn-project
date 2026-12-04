@@ -1,4 +1,4 @@
-# Dados brutos e cache: regeneráveis pelo src/malha.py
+# Dados brutos e cache: regeneráveis pelo src/rede_viaria.py
 cache/
 data/*.pbf
 

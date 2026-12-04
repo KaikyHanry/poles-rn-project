@@ -1,13 +1,16 @@
 """Grafo dirigido da malha viária, respeitando o sentido das vias.
 
-Difere de src/malha.py em um ponto importante: o pyrosm entrega cada trecho uma
-única vez (u -> v), então as vias de mão dupla precisam receber também o arco de
-volta. Aqui o peso é o haversine entre as pontas do trecho, em km, a mesma função
-usada como heurística do A*, o que garante que a heurística é consistente.
+O pyrosm entrega cada trecho uma única vez (u -> v), então as vias de mão
+dupla precisam receber também o arco de volta. O peso de cada arco é o
+comprimento do trecho segundo o OpenStreetMap (coluna length, em metros,
+convertida para km); sem esse campo, cai para o haversine entre as pontas.
+Como um trecho de rua nunca é mais curto que a linha reta entre suas pontas,
+o haversine segue valendo como heurística admissível para o A*.
 """
 
 from __future__ import annotations
 
+import urllib.request
 from pathlib import Path
 
 import numpy as np
@@ -16,6 +19,23 @@ from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
 from src.algoritmos import haversine
+
+RAIZ = Path(__file__).resolve().parent.parent
+PBF = RAIZ / "data" / "rn-latest.osm.pbf"
+URL = (
+    "https://download.openstreetmap.fr/extracts/south-america/brazil/northeast/"
+    "rio-grande-do-norte-latest.osm.pbf"
+)
+
+
+def baixar(destino: Path = PBF, url: str = URL) -> Path:
+    """Baixa o extrato do estado uma vez e reaproveita o arquivo."""
+    if destino.exists():
+        return destino
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    print(f"baixando {url}", flush=True)
+    urllib.request.urlretrieve(url, destino)
+    return destino
 
 
 def sentidos(oneway: str | None, junction: str | None) -> tuple[bool, bool]:
@@ -31,12 +51,16 @@ def sentidos(oneway: str | None, junction: str | None) -> tuple[bool, bool]:
 
 
 def montar_adjacencia(coords, trechos) -> list[list[tuple[int, float]]]:
-    """coords: [(lon, lat)]; trechos: [(u, v, oneway, junction)] com índices de coords."""
+    """coords: [(lon, lat)]; trechos: [(u, v, oneway, junction)] com índices de coords,
+    ou [(u, v, oneway, junction, length)] com o comprimento do trecho em metros."""
     melhor: list[dict[int, float]] = [dict() for _ in coords]
-    for u, v, oneway, junction in trechos:
+    for u, v, oneway, junction, *resto in trechos:
         if u == v:
             continue
-        w = haversine(coords[u], coords[v])
+        if resto and resto[0] is not None:
+            w = float(resto[0]) / 1000.0  # o OSM mede o comprimento da via, em metros
+        else:
+            w = haversine(coords[u], coords[v])  # malha sintética, sem length
         ida, volta = sentidos(oneway, junction)
         for a, b, permitido in ((u, v, ida), (v, u, volta)):
             if permitido and w < melhor[a].get(b, float("inf")):
@@ -74,6 +98,7 @@ def carregar_pbf(caminho: Path):
         (indice[int(v)] for v in trechos["v"]),
         trechos["oneway"] if "oneway" in trechos else vazio,
         trechos["junction"] if "junction" in trechos else vazio,
+        trechos["length"] if "length" in trechos else vazio,
     )
     return maior_componente_forte(coords, montar_adjacencia(coords, lista))
 
