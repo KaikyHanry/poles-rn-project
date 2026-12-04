@@ -3,7 +3,9 @@
 Execute na raiz do repositório:  python -m pytest tests
 """
 
+import json
 import random
+from pathlib import Path
 
 import networkx as nx
 import numpy as np
@@ -96,3 +98,24 @@ def test_dados_e_polos():
     assert custo_da_rede(D, list(range(len(D))))["total"] == pytest.approx(sum(w for w, _, _ in arvore))
     assert len(set(k_mediana(D, 11))) == 11
     assert np.allclose(D, D.T)
+
+
+def test_agm_geodesica_das_sedes():
+    """A AGM sobre as sedes vale 2.277,596 km: o número publicado em agm_geodesica.json."""
+    D = matriz_geodesica([m["sede"] for m in carregar()])
+    total = sum(w for w, _, _ in kruskal(len(D), arestas_do_grafo_completo(D))[0])
+    assert total == pytest.approx(2277.596, abs=0.01)
+
+
+def test_saida_publicada():
+    """docs/data/ precisa conter os quatro JSON que a página consome, com o conteúdo esperado."""
+    saida = Path(__file__).resolve().parent.parent / "docs" / "data"
+    for nome in ("sedes.json", "agm_geodesica.json", "polos.json", "rodoviario.json"):
+        assert (saida / nome).is_file(), f"faltou docs/data/{nome}"
+    assert len(json.loads((saida / "sedes.json").read_text(encoding="utf-8"))) == 167
+    agm = json.loads((saida / "agm_geodesica.json").read_text(encoding="utf-8"))
+    assert len(agm["arestas"]) == 166
+    polos = json.loads((saida / "polos.json").read_text(encoding="utf-8"))
+    assert set(polos) == {"ibge", "k_mediana", "k_centro"}
+    rodoviario = json.loads((saida / "rodoviario.json").read_text(encoding="utf-8"))
+    assert len(json.loads(json.dumps(rodoviario["matriz_km"]))) == 167

@@ -30,6 +30,17 @@ A figura do mapa é gerada por `doc/gerar_figura.py` a partir das APIs do IBGE. 
 de novo. A figura rodoviária é gerada por `doc/gerar_mapa_rodoviario.py`, que lê o PBF do estado e
 recalcula a matriz com Dijkstra; precisa de `pyrosm`, `scipy` e `shapely`.
 
+## Código e notebooks
+
+- `src/` — algoritmos próprios (`algoritmos.py`: Kruskal, Prim, Dijkstra, A*, Dijkstra de múltiplas
+  origens), carga dos municípios (`municipios.py`), malha viária do PBF (`rede_viaria.py`), polos e
+  custo da rede (`polos.py`) e figuras (`graficos.py`).
+- `notebooks/` — 01 árvore geradora mínima, 02 Dijkstra e A* na malha viária, 03 polos regionais.
+  Rodam no Colab ou localmente; as dependências estão em `requirements.txt`.
+- `tests/` — `python -m pytest tests` confere os algoritmos contra o NetworkX e a integridade dos
+  JSON publicados em `docs/data/`.
+- `data/sedes_rn.csv` — coordenadas das 167 sedes municipais (origem e licença em `data/README.md`).
+
 ## Dados
 
 | Arquivo | O que é | Como foi obtido |
@@ -46,3 +57,12 @@ Os polígonos são do IBGE e os dados do OpenStreetMap usados no projeto seguem 
 | Felipe Rocha Silva | — | — |
 | Kaiky Hanry Alencar Fernandes | — | — |
 | Ankier Jose Barreira Lima | — | — |
+
+## Declaração de uso de inteligência artificial
+
+| Modelo | Etapa | Tipo de pedido | Revisão |
+| --- | --- | --- | --- |
+| GLM (via OpenCode) | Organização e relatórios | Análise de redundâncias entre as branches (relatórios em PDF), organização de `src/` e dos notebooks, correção do rótulo do k-centro no notebook 03, unificação do carregador do PBF e testes de integridade | Leitura dos diffs e dos relatórios pelos membros |
+
+Usos adicionais de IA pela equipe devem ser acrescentados à tabela antes da entrega, com modelo,
+etapa, tipo de pedido e forma de revisão.
