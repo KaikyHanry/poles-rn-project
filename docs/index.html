@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Polos regionais e rede de custo mínimo — RN</title>
+  <meta name="description" content="Página interativa do projeto de polos regionais e rede de custo mínimo para os 167 municípios do Rio Grande do Norte.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-texto">
+      <p class="sobre-titulo">DCA3702 · Algoritmos e Estrutura de Dados II · UFRN</p>
+      <h1>Polos regionais e rede de custo mínimo</h1>
+      <p class="subtitulo">167 municípios do Rio Grande do Norte · Kruskal, Dijkstra e A*</p>
+    </div>
+    <nav class="abas" aria-label="Modos da visualização">
+      <button class="aba ativa" data-modo="arvore" type="button">Árvore</button>
+      <button class="aba" data-modo="polos" type="button">Polos</button>
+      <button class="aba" data-modo="rota" type="button">Rota</button>
+      <button class="aba" data-modo="sobre" type="button">Sobre</button>
+    </nav>
+  </header>
+
+  <main class="conteudo">
+    <section class="cartao mapa-cartao">
+      <div class="mapa-cabecalho">
+        <div>
+          <h2 id="mapa-titulo">Árvore geradora mínima</h2>
+          <p id="mapa-subtitulo" class="mapa-subtitulo">As 167 sedes e a rede de menor comprimento</p>
+        </div>
+        <div class="legenda" aria-label="Legenda">
+          <span><i class="linha azul"></i> rede</span>
+          <span><i class="linha laranja"></i> polos / extras</span>
+          <span><i class="ponto"></i> sede</span>
+        </div>
+      </div>
+      <div class="mapa-area">
+        <svg id="mapa" viewBox="0 0 1000 620" role="img" aria-label="Mapa do Rio Grande do Norte com a rede de municípios"></svg>
+        <div id="tooltip" class="tooltip" hidden></div>
+      </div>
+      <p class="fonte-mapa">Contornos municipais do IBGE; rede viária do OpenStreetMap (ODbL).</p>
+    </section>
+
+    <aside class="lateral">
+      <div class="estatisticas" aria-live="polite">
+        <div class="estatistica">
+          <span class="rotulo" id="rotulo-principal">Comprimento</span>
+          <strong id="valor-principal">—</strong>
+          <small id="detalhe-principal"></small>
+        </div>
+        <div class="estatistica">
+          <span class="rotulo" id="rotulo-secundario">Arestas</span>
+          <strong id="valor-secundario">—</strong>
+          <small id="detalhe-secundario"></small>
+        </div>
+        <div class="estatistica">
+          <span class="rotulo" id="rotulo-terciario">Extras</span>
+          <strong id="valor-terciario">—</strong>
+          <small id="detalhe-terciario"></small>
+        </div>
+      </div>
+
+      <section id="painel-arvore" class="painel">
+        <h3>Montar a árvore</h3>
+        <div class="segmentado" role="group" aria-label="Peso da árvore">
+          <button class="opcao ativa" data-arvore="geodesica" type="button">Geodésica</button>
+          <button class="opcao" data-arvore="rodoviaria" type="button">Rodoviária</button>
+        </div>
+
+        <label class="campo" for="arvore-slider">
+          <span>Arestas aceitas: <b id="arvore-contagem">166</b> de 166</span>
+          <input id="arvore-slider" type="range" min="0" max="166" value="166" step="1">
+        </label>
+
+        <div class="botoes">
+          <button id="arvore-play" class="botao principal" type="button">▶ Construir</button>
+          <button id="arvore-reset" class="botao" type="button">Limpar</button>
+        </div>
+
+        <label class="interruptor">
+          <input id="arvore-extras" type="checkbox">
+          <span>Mostrar as 12 ligações extras</span>
+        </label>
+
+        <p class="explicacao" id="arvore-explicacao">
+          A árvore geodésica liga as sedes pela menor distância em linha reta. Cada aresta
+          aceita é a mais barata que não fecha ciclo; o resultado tem 2.277,6 km.
+        </p>
+      </section>
+
+      <section id="painel-polos" class="painel" hidden>
+        <h3>Escolher os polos</h3>
+        <div class="segmentado" role="group" aria-label="Critério de polo">
+          <button class="opcao ativa" data-polo="ibge" type="button">IBGE</button>
+          <button class="opcao" data-polo="mediana" type="button">k-mediana</button>
+          <button class="opcao" data-polo="centro" type="button">k-centro</button>
+        </div>
+
+        <label class="campo" for="polos-slider">
+          <span>Número de polos: <b id="polos-k">11</b></span>
+          <input id="polos-slider" type="range" min="1" max="30" value="11" step="1" disabled>
+        </label>
+
+        <p class="explicacao" id="polos-explicacao">
+          O IBGE usa as 11 regiões imediatas: cada município se liga ao polo mais próximo e os
+          polos se conectam por uma árvore mínima. O custo é a soma das ligações mais a espinha.
+        </p>
+        <div class="mini-tabela" id="polos-tabela"></div>
+      </section>
+
+      <section id="painel-rota" class="painel" hidden>
+        <h3>Rota entre municípios</h3>
+        <label class="campo" for="rota-real">
+          <span>Rota com traçado real da estrada</span>
+          <select id="rota-real"></select>
+        </label>
+        <button id="rota-real-btn" class="botao principal" type="button">Desenhar traçado real</button>
+
+        <hr>
+
+        <div class="dois-campos">
+          <label class="campo" for="origem">
+            <span>Origem</span>
+            <select id="origem"></select>
+          </label>
+          <label class="campo" for="destino">
+            <span>Destino</span>
+            <select id="destino"></select>
+          </label>
+        </div>
+        <button id="rota-matriz-btn" class="botao" type="button">Consultar rota</button>
+        <p class="explicacao" id="rota-explicacao">
+          O traçado real usa os caminhos calculados no notebook 02. A consulta livre usa a
+          matriz rodoviária 167 × 167: se o par estiver entre as rotas curadas, mostra o traçado
+          real; caso contrário, mostra a ligação direta entre as sedes.
+        </p>
+      </section>
+
+      <section id="painel-sobre" class="painel" hidden>
+        <h3>O que a página mostra</h3>
+        <p class="explicacao">
+          O projeto modela as 167 sedes municipais do RN como nós de um grafo completo e responde
+          a três perguntas: qual árvore conecta todas as sedes com o menor comprimento; quanto a
+          malha viária real encarece essa árvore; e quanto custa organizar a rede em polos.
+        </p>
+        <p class="explicacao">
+          Os dados vêm dos polígonos e das regiões imediatas do IBGE e da malha viária do
+          OpenStreetMap. Os algoritmos foram implementados do zero em <code>src/</code> e
+          conferidos contra NetworkX e SciPy nos testes.
+        </p>
+        <ul class="lista">
+          <li><b>Geodésica:</b> linha reta entre sedes; 2.277,6 km.</li>
+          <li><b>Rodoviária:</b> caminhos reais sobre a malha; 2.918,6 km; união de 2.850,9 km.</li>
+          <li><b>Polos:</b> IBGE, k-mediana e k-centro; custo e raio de cada cenário.</li>
+          <li><b>Rota:</b> traçados reais para 8 pares e consulta livre pela matriz.</li>
+        </ul>
+        <p class="explicacao pequena">
+          Limitação: a consulta livre não desenha o traçado das vias para qualquer par; ela usa a
+          matriz rodoviária entre sedes. Os traçados reais estão nas rotas curadas e na árvore
+          rodoviária.
+        </p>
+      </section>
+
+      <p class="nota" id="nota-status">Carregando dados…</p>
+    </aside>
+  </main>
+
+  <footer class="rodape">
+    <span>Projeto final de DCA3702 · UFRN</span>
+    <span>Dados: IBGE e OpenStreetMap (ODbL)</span>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
