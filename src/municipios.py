@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import json
 import unicodedata
+import urllib.request
 from pathlib import Path
 
 import numpy as np
@@ -14,6 +15,21 @@ from src.algoritmos import haversine
 RAIZ = Path(__file__).resolve().parent.parent
 DADOS_IBGE = RAIZ / "doc" / "dados"
 SEDES_CSV = RAIZ / "data" / "sedes_rn.csv"
+
+IBGE_MALHAS = ("https://servicodados.ibge.gov.br/api/v3/malhas/estados/24"
+               "?formato=application/vnd.geo+json&qualidade=intermediaria&intrarregiao=municipio")
+IBGE_LOCALIDADES = "https://servicodados.ibge.gov.br/api/v1/localidades/estados/RN/municipios"
+
+
+def garantir_dados() -> None:
+    """Baixa os dois JSON do IBGE se ainda não estiverem no cache de doc/dados/."""
+    DADOS_IBGE.mkdir(parents=True, exist_ok=True)
+    for nome, url in (("rn_malhas_municipios.json", IBGE_MALHAS),
+                      ("rn_municipios_ibge.json", IBGE_LOCALIDADES)):
+        destino = DADOS_IBGE / nome
+        if not destino.exists():
+            print(f"baixando {nome}", flush=True)
+            urllib.request.urlretrieve(url, destino)
 
 
 def _centroide(geometria: dict) -> tuple[float, float]:
