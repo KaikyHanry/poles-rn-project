@@ -119,3 +119,18 @@ def test_saida_publicada():
     assert set(polos) == {"ibge", "k_mediana", "k_centro"}
     rodoviario = json.loads((saida / "rodoviario.json").read_text(encoding="utf-8"))
     assert len(json.loads(json.dumps(rodoviario["matriz_km"]))) == 167
+
+
+def test_bootstrap_dos_notebooks(tmp_path):
+    """O helper encontra a raiz e grava JSON em docs/data/."""
+    from src.notebook import achar_raiz, gravar, preparar
+
+    raiz, saida = preparar(Path(__file__).resolve().parent)
+    assert (raiz / "src" / "algoritmos.py").is_file()
+    assert saida == raiz / "docs" / "data"
+    assert achar_raiz(raiz / "tests") == raiz
+
+    destino = tmp_path / "docs" / "data"
+    destino.mkdir(parents=True)
+    gravar(destino, "teste.json", {"ok": True})
+    assert json.loads((destino / "teste.json").read_text(encoding="utf-8")) == {"ok": True}
