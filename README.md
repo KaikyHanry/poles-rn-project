@@ -19,26 +19,31 @@ completo e responde a três perguntas:
 3. Quanto custa organizar a rede em polos regionais, e onde os polos deveriam estar? (partição do
    estado em regiões e Kruskal sobre os polos)
 
-## Documento de decisão
+## Documentos
 
-`doc/projeto.pdf` registra o tema, os números da linha de base e as sete escolhas que faltam fechar,
-entre elas o peso da aresta, o ponto que representa cada município e a definição de polo. O fonte
-LaTeX fica em `doc/projeto.tex`, com a figura em `doc/mapa_rn.tex`, mas o PDF é a versão publicada.
+`doc/projeto.pdf` registra o tema, os números da linha de base (centroides) e as sete decisões
+fechadas em 03/12/2026. O fonte LaTeX fica em `doc/projeto.tex`, com as figuras em
+`doc/mapa_rn.tex` e `doc/mapa_rn_rodoviario.tex`; o PDF é a versão publicada e fica congelado.
 
-A figura do mapa é gerada por `doc/gerar_figura.py` a partir das APIs do IBGE. O script precisa de
-`requests`, `shapely` e `networkx`; os JSON do IBGE ficam em cache em `doc/dados/` e não são baixados
-de novo. A figura rodoviária é gerada por `doc/gerar_mapa_rodoviario.py`, que lê o PBF do estado e
-recalcula a matriz com Dijkstra; precisa de `pyrosm`, `scipy` e `shapely`.
+`doc/resultados.pdf` é a versão final, na base com **sedes municipais**: árvore geodésica de
+2.277,6 km, árvore rodoviária de 2.918,6 km e os cenários de polo. O fonte fica em
+`doc/resultados.tex`, com as figuras `doc/mapa_rn_sede.tex` e `doc/mapa_rn_rodoviario_sede.tex`.
+
+As figuras são geradas por `scripts/gerar_mapas.py`, que substitui os dois scripts antigos de
+`doc/`. Com `--base sede` ele grava as figuras finais; com `--base centroide` reproduz os números da
+linha de base (o desenho rodoviário pode escolher outro caminho de mesmo custo). O script lê o PBF
+do estado com `pyrosm` e usa `scipy` para a matriz rodoviária.
 
 ## Código e notebooks
 
 - `src/` — algoritmos próprios (`algoritmos.py`: Kruskal, Prim, Dijkstra, A*, Dijkstra de múltiplas
   origens), carga dos municípios (`municipios.py`), malha viária do PBF (`rede_viaria.py`), polos e
-  custo da rede (`polos.py`) e figuras (`graficos.py`).
+  custo da rede (`polos.py`), figuras (`graficos.py`) e bootstrap dos notebooks (`notebook.py`).
 - `notebooks/` — 01 árvore geradora mínima, 02 Dijkstra e A* na malha viária, 03 polos regionais.
   Rodam no Colab ou localmente; as dependências estão em `requirements.txt`.
-- `tests/` — `python -m pytest tests` confere os algoritmos contra o NetworkX e a integridade dos
-  JSON publicados em `docs/data/`.
+- `scripts/` — `gerar_mapas.py`, gerador único das figuras TikZ.
+- `tests/` — `python -m pytest tests` confere os algoritmos contra o NetworkX, o bootstrap dos
+  notebooks e a integridade dos JSON publicados em `docs/data/`.
 - `data/sedes_rn.csv` — coordenadas das 167 sedes municipais (origem e licença em `data/README.md`).
 
 ## Dados

@@ -1,0 +1,218 @@
+% Resultados finais do projeto, na base com sedes municipais.
+% Complementa doc/projeto.tex (congelado na base com centroides) sem substituí-lo.
+% Compilar em doc/:  tectonic resultados.tex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[portuguese]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{newunicodechar}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[hidelinks]{hyperref}
+
+\newunicodechar{—}{\textemdash}
+\newunicodechar{–}{\textendash}
+\newunicodechar{→}{$\rightarrow$}
+\newunicodechar{≥}{$\geq$}
+\newunicodechar{≤}{$\leq$}
+\newunicodechar{≈}{$\approx$}
+\newunicodechar{²}{$^2$}
+\newunicodechar{×}{$\times$}
+
+\definecolor{azul}{HTML}{1F4E79}
+\definecolor{laranja}{HTML}{C55A11}
+\definecolor{cinza}{HTML}{595959}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+
+\setlength{\parskip}{2pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+
+\tikzset{
+  contorno/.style={draw=cinza,line width=0.55pt,line join=round},
+  agm/.style={draw=azul!70,line width=0.35pt},
+  sede/.style={draw=cinza,mark options={fill=cinza}},
+  polo/.style={circle,draw=laranja,fill=white,line width=0.5pt,inner sep=1pt,
+               minimum size=4.1mm,font=\scriptsize\bfseries,text=laranja},
+}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries Resultados finais}\\[2pt]
+  {\large Polos regionais e rede de custo mínimo para os 167 municípios do RN}\\[6pt]
+  {\small Projeto final de DCA3702 \quad\textperiodcentered\quad 04/12/2026}\\[2pt]
+  {\small Felipe Rocha Silva \quad\textperiodcentered\quad Kaiky Hanry Alencar Fernandes
+   \quad\textperiodcentered\quad Ankier Jose Barreira Lima}
+\end{center}
+
+\section{Base adotada}
+
+Este documento fecha a reconciliação entre a linha de base de \texttt{doc/projeto.pdf}, calculada
+sobre \textbf{centroides} dos polígonos municipais, e o código novo em \texttt{src/}, calculado sobre
+as \textbf{sedes municipais} do CSV do IBGE. A base final é a sede municipal; o centroide fica como
+análise de sensibilidade, e o \texttt{projeto.pdf} permanece congelado como a versão de decisão
+apresentada em 03/12/2026.
+
+O peso da aresta rodoviária também foi unificado: cada arco usa o \texttt{length} do OpenStreetMap
+(comprimento real da via, convertido para km), e o haversine fica apenas como heurística do A*.
+Assim os números abaixo são comparáveis entre si e com a linha de base do projeto.
+
+\section{Árvore geradora mínima geodésica}
+
+A árvore sobre as 167 sedes tem \textbf{2.277,6 km} em 166 arestas. O Kruskal próprio examina 778
+das 13.861 arestas, a mediana das arestas aceitas é de 12,4 km, a maior é de 32,0 km entre Baraúna e
+Mossoró, e 37 municípios terminam como folha. Kruskal próprio, Prim $O(n^2)$ e NetworkX chegam ao
+mesmo comprimento (2.277,596 km); os tempos medidos foram 13,6 ms, 7,7 ms e 18,1 ms.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}L R R@{}}
+\toprule
+\textbf{Medida} & \textbf{Centroide (projeto)} & \textbf{Sede (final)} \\
+\midrule
+Comprimento da AGM & 2.365,9 km & 2.277,6 km \\
+Arestas aceitas & 166 & 166 \\
+Arestas examinadas pelo Kruskal & 886 & 778 \\
+Mediana das arestas & 13,2 km & 12,4 km \\
+Maior aresta & 33,7 km (Baraúna--Mossoró) & 32,0 km (Baraúna--Mossoró) \\
+Municípios folha & 47 & 37 \\
+\bottomrule
+\end{tabularx}
+\caption{Linha de base com centroides e resultado final com sedes.}
+\end{table}
+
+A troca de centroide por sede reduz o comprimento em 3,7\%, mas muda a topologia: apenas
+\textbf{114 das 166 arestas} são comuns às duas árvores. A distância entre centroide e sede tem
+mediana de 4,1 km e máxima de 18,4 km, em Touros.
+
+\begin{figure}[H]
+\centering
+\scalebox{0.88}{\input{mapa_rn_sede}}
+\caption{As 167 sedes, a árvore geradora mínima geodésica (2.277,6 km) e os 11 polos do IBGE.}
+\end{figure}
+
+\section{Malha viária e união dos caminhos}
+
+A malha dirigida tem 1.232.228 nós e 2.535.649 arcos, obtidos do extrato PBF do estado. Cada sede é
+ligada ao nó de via mais próximo, com mediana de 59 m e máximo de 4.743 m. A matriz rodoviária usa o
+menor dos dois sentidos, porque o custo da rede é simétrico.
+
+A árvore com pesos rodoviários tem \textbf{2.918,6 km}, 1,28 vez a árvore geodésica, e examina 736
+arestas. O desvio por par (estrada dividida por linha reta) tem mediana 1,23. A união dos caminhos
+mínimos das 166 arestas mede \textbf{2.850,9 km}, 2,3\% menos que a soma das ligações, porque trechos
+compartilhados contam uma vez só.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}L R@{}}
+\toprule
+\textbf{Medida} & \textbf{Valor} \\
+\midrule
+Nós e arcos da malha dirigida & 1.232.228 e 2.535.649 \\
+Distância da sede ao nó de via & mediana 59 m; máxima 4.743 m \\
+AGM rodoviária & 2.918,6 km (1,28 vez a geodésica) \\
+Arestas examinadas pelo Kruskal & 736 \\
+Desvio por par (estrada/reta) & mediana 1,23 \\
+União dos caminhos & 2.850,9 km (2,3\% abaixo da soma) \\
+\bottomrule
+\end{tabularx}
+\caption{Resultados da malha viária na base com sedes.}
+\end{table}
+
+O A* devolve o mesmo comprimento do Dijkstra nas oito rotas testadas, visitando menos nós. A razão
+de nós visitados (Dijkstra/A*) varia de 1,6 a 6,6; o tempo não cai na mesma proporção, porque a
+heurística é calculada em Python. O SciPy confere todas as distâncias.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}L R R R@{}}
+\toprule
+\textbf{Rota} & \textbf{km} & \textbf{Nós Dijkstra} & \textbf{Nós A*} \\
+\midrule
+Natal--Parnamirim & 18,3 & 70.572 & 24.204 \\
+Natal--Mossoró & 275,5 & 867.608 & 302.909 \\
+Natal--Caicó & 264,4 & 826.562 & 504.459 \\
+Natal--Pau dos Ferros & 385,5 & 1.148.618 & 679.144 \\
+Mossoró--Caicó & 179,3 & 480.963 & 120.871 \\
+Caicó--Currais Novos & 87,9 & 206.546 & 50.550 \\
+Touros--Baraúna & 289,2 & 914.722 & 137.824 \\
+Venha-Ver--Natal & 432,5 & 1.130.821 & 412.631 \\
+\bottomrule
+\end{tabularx}
+\caption{Esforço de busca: Dijkstra e A* chegam à mesma distância.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\scalebox{0.88}{\input{mapa_rn_rodoviario_sede}}
+\caption{A árvore com pesos rodoviários (2.918,6 km) sobre a malha do OpenStreetMap, com as mãos
+únicas respeitadas. As linhas são os caminhos mínimos reais, não retas entre sedes.}
+\end{figure}
+
+\section{Polos regionais}
+
+O custo da rede em dois níveis é a soma das ligações de cada município ao polo mais próximo e da
+árvore sobre os polos. Na base com sedes, as 11 regiões imediatas do IBGE custam \textbf{5.624,9 km},
+com raio de 74,3 km. Obrigar cada município a usar o polo da própria região eleva o custo para
+6.344,9 km e o raio para 103,1 km, porque 31 municípios estão mais perto de outro polo.
+
+O $k$-centro guloso depende do ponto de partida: com 11 polos, o custo varia de 5.609,2 a 6.948,6 km
+e o raio de 57,3 a 76,4 km conforme o primeiro polo. O valor 6.490,1 km do \texttt{projeto.pdf} é da
+base com centroides; com sedes, o mesmo procedimento dá 6.137,2 km. O $k$-mediana guloso custa
+5.096,6 km, com raio de 63,0 km.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}L R R R R@{}}
+\toprule
+\textbf{Critério} & \textbf{Custo} & \textbf{Raio} & \textbf{Polos$\to$municípios} & \textbf{Espinha} \\
+\midrule
+IBGE, polo mais próximo & 5.624,9 km & 74,3 km & 4.976,5 km & 648,4 km \\
+IBGE, polo da própria região & 6.344,9 km & 103,1 km & 5.696,5 km & 648,4 km \\
+$k$-centro, $k=11$ & 6.137,2 km & 66,1 km & 5.280,7 km & 856,5 km \\
+$k$-mediana, $k=11$ & 5.096,6 km & 63,0 km & 4.460,4 km & 636,2 km \\
+\bottomrule
+\end{tabularx}
+\caption{Cenários de polo na base com sedes; custo total em km.}
+\end{table}
+
+A recomendação do projeto se mantém: usar as 11 regiões do IBGE como referência, porque a partição é
+pública, citável e não depende de heurística, e deixar $k$-centro e $k$-mediana como cenários.
+
+\section{Como reproduzir}
+
+\begin{enumerate}[leftmargin=1.4em,itemsep=1pt]
+\item Figuras: \texttt{../.venv/bin/python scripts/gerar\_mapas.py -{}-base sede} gera
+  \texttt{mapa\_rn\_sede.tex} e \texttt{mapa\_rn\_rodoviario\_sede.tex}. Com
+  \texttt{-{}-base centroide} o mesmo script reproduz os números da linha de base congelada no
+  \texttt{projeto.pdf} (o desenho rodoviário pode escolher outro caminho de mesmo custo).
+\item Notebooks: \texttt{jupyter nbconvert -{}-to notebook -{}-execute -{}-inplace notebooks/*.ipynb}
+  regrava os quatro JSON em \texttt{docs/data/}.
+\item Testes: \texttt{../.venv/bin/python -m pytest} confere os algoritmos contra o NetworkX e a
+  integridade dos JSON publicados.
+\item Este PDF: \texttt{cd doc \&\& tectonic resultados.tex}.
+\end{enumerate}
+
+\section{O que ficou congelado}
+
+\texttt{doc/projeto.pdf}, \texttt{doc/mapa\_rn.tex} e \texttt{doc/mapa\_rn\_rodoviario.tex} continuam
+representando a versão de decisão com centroides (2.365,9 km geodésicos e 3.439,7 km rodoviários).
+Este documento é a versão final com sedes; os dois não devem ser misturados na mesma tabela sem
+rótulo. A diferença entre 3.439,7 km e 2.918,6 km vem da base (centroide contra sede) e do ponto de
+ligação à malha (mediana de 333 m contra 59 m), não de uma mudança de algoritmo.
+
+\end{document}
