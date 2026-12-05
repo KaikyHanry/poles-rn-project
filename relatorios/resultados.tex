@@ -1,6 +1,6 @@
 % Resultados finais do projeto, na base com sedes municipais.
-% Complementa doc/projeto.tex (congelado na base com centroides) sem substituí-lo.
-% Compilar em doc/:  tectonic resultados.tex
+% Resultados finais na base com sedes municipais.
+% Compilar em relatorios/:  tectonic resultados.tex
 \documentclass[11pt,a4paper]{article}
 
 \usepackage[utf8]{inputenc}
@@ -61,15 +61,14 @@
 
 \section{Base adotada}
 
-Este documento fecha a reconciliação entre a linha de base de \texttt{doc/projeto.pdf}, calculada
-sobre \textbf{centroides} dos polígonos municipais, e o código novo em \texttt{src/}, calculado sobre
-as \textbf{sedes municipais} do CSV do IBGE. A base final é a sede municipal; o centroide fica como
-análise de sensibilidade, e o \texttt{projeto.pdf} permanece congelado como a versão de decisão
-apresentada em 03/12/2026.
+Os resultados usam as \textbf{167 sedes municipais} do CSV do IBGE como nós: cada município entra
+pela coordenada da cidade, onde estão a população e as estradas. Essa escolha foi conferida no
+notebook 01 contra o centroide do polígono municipal; a comparação é exploratória e não entra nos
+números abaixo.
 
-O peso da aresta rodoviária também foi unificado: cada arco usa o \texttt{length} do OpenStreetMap
-(comprimento real da via, convertido para km), e o haversine fica apenas como heurística do A*.
-Assim os números abaixo são comparáveis entre si e com a linha de base do projeto.
+O peso da aresta rodoviária é o \texttt{length} do OpenStreetMap (comprimento real da via,
+convertido para km), e o haversine fica apenas como heurística do A*. Assim os números abaixo
+são comparáveis entre si.
 
 \section{Árvore geradora mínima geodésica}
 
@@ -77,27 +76,6 @@ A árvore sobre as 167 sedes tem \textbf{2.277,6 km} em 166 arestas. O Kruskal p
 das 13.861 arestas, a mediana das arestas aceitas é de 12,4 km, a maior é de 32,0 km entre Baraúna e
 Mossoró, e 37 municípios terminam como folha. Kruskal próprio, Prim $O(n^2)$ e NetworkX chegam ao
 mesmo comprimento (2.277,596 km); os tempos medidos foram 13,6 ms, 7,7 ms e 18,1 ms.
-
-\begin{table}[H]
-\centering\small
-\begin{tabularx}{\textwidth}{@{}L R R@{}}
-\toprule
-\textbf{Medida} & \textbf{Centroide (projeto)} & \textbf{Sede (final)} \\
-\midrule
-Comprimento da AGM & 2.365,9 km & 2.277,6 km \\
-Arestas aceitas & 166 & 166 \\
-Arestas examinadas pelo Kruskal & 886 & 778 \\
-Mediana das arestas & 13,2 km & 12,4 km \\
-Maior aresta & 33,7 km (Baraúna--Mossoró) & 32,0 km (Baraúna--Mossoró) \\
-Municípios folha & 47 & 37 \\
-\bottomrule
-\end{tabularx}
-\caption{Linha de base com centroides e resultado final com sedes.}
-\end{table}
-
-A troca de centroide por sede reduz o comprimento em 3,7\%, mas muda a topologia: apenas
-\textbf{114 das 166 arestas} são comuns às duas árvores. A distância entre centroide e sede tem
-mediana de 4,1 km e máxima de 18,4 km, em Touros.
 
 \begin{figure}[H]
 \centering
@@ -171,9 +149,8 @@ com raio de 74,3 km. Obrigar cada município a usar o polo da própria região e
 6.344,9 km e o raio para 103,1 km, porque 34 municípios estão mais perto de outro polo.
 
 O $k$-centro guloso depende do ponto de partida: com 11 polos, o custo varia de 5.609,2 a 6.948,6 km
-e o raio de 57,3 a 76,4 km conforme o primeiro polo. O valor 6.490,1 km do \texttt{projeto.pdf} é da
-base com centroides; com sedes, o mesmo procedimento dá 6.137,2 km. O $k$-mediana guloso custa
-5.096,6 km, com raio de 63,0 km.
+e o raio de 57,3 a 76,4 km conforme o primeiro polo. Usamos o município mais central como ponto
+inicial, o que dá 6.137,2 km. O $k$-mediana guloso custa 5.096,6 km, com raio de 63,0 km.
 
 \begin{table}[H]
 \centering\small
@@ -197,22 +174,22 @@ pública, citável e não depende de heurística, e deixar $k$-centro e $k$-medi
 
 \begin{enumerate}[leftmargin=1.4em,itemsep=1pt]
 \item Figuras: \texttt{../.venv/bin/python scripts/gerar\_mapas.py -{}-base sede} gera
-  \texttt{mapa\_rn\_sede.tex} e \texttt{mapa\_rn\_rodoviario\_sede.tex}. Com
-  \texttt{-{}-base centroide} o mesmo script reproduz os números da linha de base congelada no
-  \texttt{projeto.pdf} (o desenho rodoviário pode escolher outro caminho de mesmo custo).
+  \texttt{mapa\_rn\_sede.tex} e \texttt{mapa\_rn\_rodoviario\_sede.tex}. O desenho rodoviário
+  pode escolher outro caminho de mesmo custo.
 \item Notebooks: \texttt{jupyter nbconvert -{}-to notebook -{}-execute -{}-inplace notebooks/*.ipynb}
-  regrava os quatro JSON em \texttt{docs/data/}.
+  regrava \texttt{sedes.json}, \texttt{agm\_geodesica.json}, \texttt{polos.json} e
+  \texttt{rodoviario.json} em \texttt{docs/data/}.
+\item Os outros dois JSON da página: \texttt{../.venv/bin/python scripts/exportar\_rotas.py} gera
+  \texttt{docs/data/rotas.json} a partir do PBF, e \texttt{docs/data/rn\_malhas\_municipios.json} é
+  cópia de \texttt{data/rn\_malhas\_municipios.json}.
 \item Testes: \texttt{../.venv/bin/python -m pytest} confere os algoritmos contra o NetworkX e a
   integridade dos JSON publicados.
-\item Este PDF: \texttt{cd doc \&\& tectonic resultados.tex}.
+\item Este PDF: \texttt{cd relatorios \&\& tectonic resultados.tex}.
 \end{enumerate}
 
-\section{O que ficou congelado}
+\section{Figuras finais}
 
-\texttt{doc/projeto.pdf}, \texttt{doc/mapa\_rn.tex} e \texttt{doc/mapa\_rn\_rodoviario.tex} continuam
-representando a versão de decisão com centroides (2.365,9 km geodésicos e 3.439,7 km rodoviários).
-Este documento é a versão final com sedes; os dois não devem ser misturados na mesma tabela sem
-rótulo. A diferença entre 3.439,7 km e 2.918,6 km vem da base (centroide contra sede) e do ponto de
-ligação à malha (mediana de 333 m contra 59 m), não de uma mudança de algoritmo.
+As figuras finais são \texttt{mapa\_rn\_sede.tex} e \texttt{mapa\_rn\_rodoviario\_sede.tex},
+em \texttt{relatorios/}, geradas por \texttt{scripts/gerar\_mapas.py}.
 
 \end{document}

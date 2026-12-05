@@ -3,8 +3,7 @@
 Projeto final de DCA3702 (Algoritmos e Estrutura de Dados II, UFRN).
 
 **Tema:** polos regionais e rede de custo mínimo para os 167
-municípios do Rio Grande do Norte. O tema pode ser ajustado depois da discussão registrada em
-[`doc/projeto.pdf`](doc/projeto.pdf).
+municípios do Rio Grande do Norte.
 
 ## O problema
 
@@ -21,17 +20,12 @@ completo e responde a três perguntas:
 
 ## Documentos
 
-`doc/projeto.pdf` registra o tema, os números da linha de base (centroides) e as sete decisões
-fechadas em 03/12/2026. O fonte LaTeX fica em `doc/projeto.tex`, com as figuras em
-`doc/mapa_rn.tex` e `doc/mapa_rn_rodoviario.tex`; o PDF é a versão publicada e fica congelado.
-
-`doc/resultados.pdf` é a versão final, na base com **sedes municipais**: árvore geodésica de
+`relatorios/resultados.pdf` é o documento final, na base com **sedes municipais**: árvore geodésica de
 2.277,6 km, árvore rodoviária de 2.918,6 km e os cenários de polo. O fonte fica em
-`doc/resultados.tex`, com as figuras `doc/mapa_rn_sede.tex` e `doc/mapa_rn_rodoviario_sede.tex`.
+`relatorios/resultados.tex`, com as figuras `relatorios/mapa_rn_sede.tex` e `relatorios/mapa_rn_rodoviario_sede.tex`.
 
 As figuras são geradas por `scripts/gerar_mapas.py`, que substitui os dois scripts antigos de
-`doc/`. Com `--base sede` ele grava as figuras finais; com `--base centroide` reproduz os números da
-linha de base (o desenho rodoviário pode escolher outro caminho de mesmo custo). O script lê o PBF
+`relatorios/`. Com `--base sede` ele grava as figuras finais. O script lê o PBF
 do estado com `pyrosm` e usa `scipy` para a matriz rodoviária.
 
 ## Código e notebooks
@@ -50,8 +44,8 @@ do estado com `pyrosm` e usa `scipy` para a matriz rodoviária.
 
 | Arquivo | O que é | Como foi obtido |
 | --- | --- | --- |
-| `doc/dados/rn_municipios_ibge.json` | 167 municípios e as regiões geográficas imediatas | API de localidades do IBGE, em 03/12/2026 |
-| `doc/dados/rn_malhas_municipios.json` | Polígonos municipais, qualidade intermediária | API de malhas do IBGE, em 03/12/2026 |
+| `data/rn_municipios_ibge.json` | 167 municípios e as regiões geográficas imediatas | API de localidades do IBGE, em 03/12/2026 |
+| `data/rn_malhas_municipios.json` | Polígonos municipais, qualidade intermediária | API de malhas do IBGE, em 03/12/2026 |
 
 Os polígonos são do IBGE e os dados do OpenStreetMap usados no projeto seguem a licença ODbL.
 

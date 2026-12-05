@@ -1,14 +1,14 @@
 """Gera as figuras TikZ do projeto a partir de src/.
 
-Substitui doc/gerar_figura.py e doc/gerar_mapa_rodoviario.py. A base dos pontos
+Substitui relatorios/gerar_figura.py e relatorios/gerar_mapa_rodoviario.py. A base dos pontos
 é escolhida na linha de comando:
 
     ../.venv/bin/python scripts/gerar_mapas.py --base sede
     ../.venv/bin/python scripts/gerar_mapas.py --base centroide --saida-dir /tmp/baseline
 
-Com --base sede, grava doc/mapa_rn_sede.tex e doc/mapa_rn_rodoviario_sede.tex.
-Com --base centroide, grava doc/mapa_rn.tex e doc/mapa_rn_rodoviario.tex, que
-são as figuras congeladas do projeto.pdf.
+Com --base sede, grava relatorios/mapa_rn_sede.tex e relatorios/mapa_rn_rodoviario_sede.tex,
+que são as figuras do resultado final. Com --base centroide, gera apenas figuras exploratórias
+em outro diretório.
 
 A figura geodésica usa Kruskal próprio sobre a matriz de haversine. A rodoviária
 lê o PBF do estado com src.rede_viaria, liga cada ponto ao nó de via mais próximo,
@@ -189,7 +189,7 @@ def escrever_rodoviaria(saida: Path, base: str, caminho_pbf: Path) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", choices=("sede", "centroide"), default="sede")
-    parser.add_argument("--saida-dir", type=Path, default=RAIZ / "doc")
+    parser.add_argument("--saida-dir", type=Path, default=RAIZ / "relatorios")
     parser.add_argument("--pbf", type=Path, default=None)
     parser.add_argument("--sem-rodoviario", action="store_true", help="gera só a figura geodésica")
     args = parser.parse_args()

@@ -13,7 +13,7 @@ import numpy as np
 from src.algoritmos import haversine
 
 RAIZ = Path(__file__).resolve().parent.parent
-DADOS_IBGE = RAIZ / "doc" / "dados"
+DADOS_IBGE = RAIZ / "data"
 SEDES_CSV = RAIZ / "data" / "sedes_rn.csv"
 
 IBGE_MALHAS = ("https://servicodados.ibge.gov.br/api/v3/malhas/estados/24"
@@ -22,7 +22,7 @@ IBGE_LOCALIDADES = "https://servicodados.ibge.gov.br/api/v1/localidades/estados/
 
 
 def garantir_dados() -> None:
-    """Baixa os dois JSON do IBGE se ainda não estiverem no cache de doc/dados/."""
+    """Baixa os dois JSON do IBGE se ainda não estiverem em data/."""
     DADOS_IBGE.mkdir(parents=True, exist_ok=True)
     for nome, url in (("rn_malhas_municipios.json", IBGE_MALHAS),
                       ("rn_municipios_ibge.json", IBGE_LOCALIDADES)):
@@ -33,7 +33,7 @@ def garantir_dados() -> None:
 
 
 def _centroide(geometria: dict) -> tuple[float, float]:
-    """Centroide do maior anel do polígono (mesma conta de doc/gerar_figura.py)."""
+    """Centroide do maior anel do polígono (mesma conta de relatorios/gerar_figura.py)."""
     aneis = (geometria["coordinates"] if geometria["type"] == "Polygon"
              else [r for p in geometria["coordinates"] for r in p])
     anel = max(aneis, key=len)

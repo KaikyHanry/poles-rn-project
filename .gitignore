@@ -6,3 +6,9 @@ data/*.pbf
 __pycache__/
 *.pyc
 .venv/
+.pytest_cache/
+
+# LaTeX: saída da compilação em relatorios/
+*.aux
+*.log
+*.out
