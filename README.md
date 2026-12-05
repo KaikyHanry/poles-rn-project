@@ -61,7 +61,7 @@ Os polígonos são do IBGE e os dados do OpenStreetMap usados no projeto seguem 
 
 | Modelo | Etapa | Tipo de pedido | Revisão |
 | --- | --- | --- | --- |
-| GLM (via OpenCode) | Organização e relatórios | Análise de redundâncias entre as branches (relatórios em PDF), organização de `src/` e dos notebooks, correção do rótulo do k-centro no notebook 03, unificação do carregador do PBF e testes de integridade | Leitura dos diffs e dos relatórios pelos membros |
+| Deepseek v4.1 Flash | Organização e documentação| Revisões organização de `src/` e dos notebooks, correção do rótulo do k-centro no notebook 03, unificação do carregador do PBF e testes de integridade | Leitura dos diffs e dos relatórios pelos membros |
 
 Usos adicionais de IA pela equipe devem ser acrescentados à tabela antes da entrega, com modelo,
 etapa, tipo de pedido e forma de revisão.
