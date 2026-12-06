@@ -339,7 +339,7 @@ function desenharPolos() {
     }));
   });
 
-  cenario.espinha.forEach(([u, v]) => {
+  cenario.arestas_espinha.forEach(([u, v]) => {
     const a = dados.sedes[u];
     const b = dados.sedes[v];
     grupo.appendChild(svg("line", {
