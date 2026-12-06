@@ -24,6 +24,13 @@ Os números ficam nos notebooks, na base com **sedes municipais**: árvore geod�
 árvore rodoviária de 2.918,6 km e os cenários de polo. As figuras saem de `src/graficos.py`, e os
 JSON que a página lê são gravados em `docs/data/`.
 
+## Página
+
+A versão interativa está em <https://kaikyhanry.github.io/poles-rn-project/>. Ela anima o Kruskal
+nas bases com sedes e com centroides, alterna a árvore geodésica e a rodoviária, mostra os cenários
+de polo com slider de k e desenha as 8 rotas com traçado real. Roda sem build: `cd docs && python3
+-m http.server 8000` reproduz a mesma página localmente.
+
 ## Código e notebooks
 
 - `src/` — algoritmos próprios (`algoritmos.py`: Kruskal, Prim, Dijkstra, A*, Dijkstra de múltiplas
