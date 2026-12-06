@@ -108,9 +108,10 @@ def test_agm_geodesica_das_sedes():
 
 
 def test_saida_publicada():
-    """docs/data/ precisa conter os quatro JSON que a página consome, com o conteúdo esperado."""
+    """docs/data/ precisa conter os JSON que a página consome, com o conteúdo esperado."""
     saida = Path(__file__).resolve().parent.parent / "docs" / "data"
-    for nome in ("sedes.json", "agm_geodesica.json", "polos.json", "rodoviario.json"):
+    for nome in ("sedes.json", "agm_geodesica.json", "polos.json", "rodoviario.json",
+                 "rotas.json", "tracados.json"):
         assert (saida / nome).is_file(), f"faltou docs/data/{nome}"
     assert len(json.loads((saida / "sedes.json").read_text(encoding="utf-8"))) == 167
     agm = json.loads((saida / "agm_geodesica.json").read_text(encoding="utf-8"))
@@ -126,6 +127,16 @@ def test_saida_publicada():
         assert len(cenario["arestas_espinha"]) == len(cenario["polos"]) - 1
     rodoviario = json.loads((saida / "rodoviario.json").read_text(encoding="utf-8"))
     assert len(json.loads(json.dumps(rodoviario["matriz_km"]))) == 167
+    tracados = json.loads((saida / "tracados.json").read_text(encoding="utf-8"))
+    n = tracados["n"]
+    assert n == 167 and tracados["escala"] == 1000
+    assert len(tracados["linhas"]) == n * (n - 1) // 2
+    linhas = tracados["linhas"]
+    assert all(len(linha) >= 2 for linha in linhas)
+    sede = json.loads((saida / "sedes.json").read_text(encoding="utf-8"))
+    x, y = linhas[0][0][0] / tracados["escala"], linhas[0][0][1] / tracados["escala"]
+    # o primeiro ponto é o nó de via mais próximo de uma das duas pontas do par (0, 1)
+    assert min(max(abs(x - s["lon"]), abs(y - s["lat"])) for s in sede[:2]) < 0.05
 
 
 def test_bootstrap_dos_notebooks(tmp_path):

@@ -26,6 +26,8 @@ const estado = {
 
 let dados = null;
 let projecao = null;
+let tracados = null;
+let tracadosPromessa = null;
 let elementosArvore = [];
 let temporizador = null;
 let iniciado = false;
@@ -498,25 +500,79 @@ function desenharRotaMatriz() {
     return;
   }
 
+  consultarRotaDaMatriz(origem, destino);
+}
+
+/* Traçados de todos os pares, buscados só na primeira consulta livre:
+   o arquivo é grande e não faz parte da carga inicial da página. */
+function indiceDoPar(i, j) {
+  const a = Math.min(i, j);
+  const b = Math.max(i, j);
+  const n = dados.sedes.length;
+  return (a * (2 * n - 1 - a)) / 2 + (b - a - 1);
+}
+
+function decodificarLinha(linha, escala) {
+  const pontos = [];
+  let x = 0;
+  let y = 0;
+  linha.forEach(([dx, dy], indice) => {
+    x = indice === 0 ? dx : x + dx;
+    y = indice === 0 ? dy : y + dy;
+    pontos.push([x / escala, y / escala]);
+  });
+  return pontos;
+}
+
+async function carregarTracados() {
+  if (tracados) return tracados;
+  if (!tracadosPromessa) {
+    tracadosPromessa = fetch("data/tracados.json")
+      .then((resposta) => (resposta.ok ? resposta.json() : null))
+      .catch(() => null);
+  }
+  tracados = await tracadosPromessa;
+  return tracados;
+}
+
+async function consultarRotaDaMatriz(origem, destino) {
+  const nomeOrigem = dados.sedes[origem].nome;
+  const nomeDestino = dados.sedes[destino].nome;
+  const geometrias = await carregarTracados();
+  if (estado.modo !== "rota" || estado.rotaTipo !== "matriz") return; // trocou de aba durante a espera
+
   const distancia = dados.rod.matriz_km[origem][destino];
+  const linha = geometrias && geometrias.linhas[indiceDoPar(origem, destino)];
   limparCamadas();
+
   const a = dados.sedes[origem];
   const b = dados.sedes[destino];
   const grupo = document.getElementById("g-rota");
-  grupo.appendChild(svg("line", {
-    x1: projecao.x(a.lon), y1: projecao.y(a.lat),
-    x2: projecao.x(b.lon), y2: projecao.y(b.lat),
-    class: "aresta rota-matriz",
-  }));
+  if (linha) {
+    grupo.appendChild(svg("path", {
+      d: caminhoDeLinha(decodificarLinha(linha, geometrias.escala)),
+      class: "aresta rota-vias",
+    }));
+  } else {
+    grupo.appendChild(svg("line", {
+      x1: projecao.x(a.lon), y1: projecao.y(a.lat),
+      x2: projecao.x(b.lon), y2: projecao.y(b.lat),
+      class: "aresta rota-matriz",
+    }));
+  }
   marcador(origem, "");
   marcador(destino, "destino");
 
   definirStats(
     { rotulo: "Distância", valor: km(distancia), detalhe: "matriz rodoviária" },
-    { rotulo: "Par", valor: `${nomeOrigem} → ${nomeDestino}`, detalhe: "ligação direta" },
-    { rotulo: "Traçado", valor: "sem vias", detalhe: "matriz é métrica" }
+    { rotulo: "Par", valor: `${nomeOrigem} → ${nomeDestino}`, detalhe: "menor caminho" },
+    linha
+      ? { rotulo: "Traçado", valor: "pelas vias", detalhe: "nós do OpenStreetMap" }
+      : { rotulo: "Traçado", valor: "sem vias", detalhe: "traçado indisponível" }
   );
-  $("#rota-explicacao").textContent = `A matriz rodoviária é métrica: a menor distância entre duas sedes é a ligação direta. Para ${nomeOrigem}–${nomeDestino} não há traçado real pré-computado; use uma das 8 rotas curadas para ver as vias.`;
+  $("#rota-explicacao").textContent = linha
+    ? `O traçado segue as ruas do menor caminho entre ${nomeOrigem} e ${nomeDestino}, no sentido mais barato; a distância é a da matriz rodoviária 167 × 167.`
+    : `O traçado de ${nomeOrigem}–${nomeDestino} não pôde ser carregado; a distância ${km(distancia)} vem da matriz rodoviária 167 × 167.`;
 }
 
 /* ---------------------------------------------------------------- modos */

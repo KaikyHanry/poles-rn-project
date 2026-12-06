@@ -28,14 +28,16 @@ JSON que a página lê são gravados em `docs/data/`.
 
 A versão interativa está em <https://kaikyhanry.github.io/poles-rn-project/>. Ela anima o Kruskal
 nas bases com sedes e com centroides, alterna a árvore geodésica e a rodoviária, mostra os cenários
-de polo com slider de k e desenha as 8 rotas com traçado real. Roda sem build: `cd docs && python3
--m http.server 8000` reproduz a mesma página localmente.
+de polo com slider de k e desenha as rotas: oito pares com contagem de nós de Dijkstra e de A*, e a
+consulta livre entre quaisquer duas sedes, com o traçado do menor caminho sobre as vias. Roda sem
+build: `cd docs && python3 -m http.server 8000` reproduz a mesma página localmente.
 
 ## Código e notebooks
 
 - `src/` — algoritmos próprios (`algoritmos.py`: Kruskal, Prim, Dijkstra, A*, Dijkstra de múltiplas
   origens), carga dos municípios (`municipios.py`), malha viária do PBF (`rede_viaria.py`), polos e
-  custo da rede (`polos.py`), figuras (`graficos.py`) e bootstrap dos notebooks (`notebook.py`).
+  custo da rede (`polos.py`), traçados publicados na página (`rotas.py`), figuras (`graficos.py`) e
+  bootstrap dos notebooks (`notebook.py`).
 - `notebooks/` — 01 árvore geradora mínima, 02 Dijkstra e A* na malha viária, 03 polos regionais.
   Rodam no Colab ou localmente; as dependências estão em `requirements.txt`.
 - `scripts/` — `exportar_rotas.py`, que gera `docs/data/rotas.json` com as 8 rotas curadas.

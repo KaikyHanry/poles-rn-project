@@ -138,8 +138,9 @@
         <button id="rota-matriz-btn" class="botao" type="button">Consultar rota</button>
         <p class="explicacao" id="rota-explicacao">
           O traçado real usa os caminhos calculados no notebook 02. A consulta livre usa a
-          matriz rodoviária 167 × 167: se o par estiver entre as rotas curadas, mostra o traçado
-          real; caso contrário, mostra a ligação direta entre as sedes.
+          matriz rodoviária 167 × 167 para a distância e o traçado do menor caminho para
+          qualquer par de sedes; se o par estiver entre as rotas curadas, mostra também o
+          número de nós visitados por Dijkstra e por A*.
         </p>
       </section>
 
@@ -159,12 +160,11 @@
           <li><b>Geodésica:</b> linha reta entre sedes; 2.277,6 km.</li>
           <li><b>Rodoviária:</b> caminhos reais sobre a malha; 2.918,6 km; união de 2.850,9 km.</li>
           <li><b>Polos:</b> IBGE, k-mediana e k-centro; custo e raio de cada cenário.</li>
-          <li><b>Rota:</b> traçados reais para 8 pares e consulta livre pela matriz.</li>
+          <li><b>Rota:</b> traçados reais para os 13.861 pares de sedes e 8 rotas com Dijkstra e A*.</li>
         </ul>
         <p class="explicacao pequena">
-          Limitação: a consulta livre não desenha o traçado das vias para qualquer par; ela usa a
-          matriz rodoviária entre sedes. Os traçados reais estão nas rotas curadas e na árvore
-          rodoviária.
+          A consulta livre desenha o menor caminho sobre as vias para qualquer par de sedes, com a
+          geometria amostrada; o arquivo de traçados só é baixado na primeira consulta.
         </p>
       </section>
 
