@@ -33,7 +33,7 @@ def garantir_dados() -> None:
 
 
 def _centroide(geometria: dict) -> tuple[float, float]:
-    """Centroide do maior anel do polígono (mesma conta de relatorios/gerar_figura.py)."""
+    """Centroide do maior anel do polígono, em (lon, lat)."""
     aneis = (geometria["coordinates"] if geometria["type"] == "Polygon"
              else [r for p in geometria["coordinates"] for r in p])
     anel = max(aneis, key=len)

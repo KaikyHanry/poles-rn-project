@@ -18,15 +18,11 @@ completo e responde a três perguntas:
 3. Quanto custa organizar a rede em polos regionais, e onde os polos deveriam estar? (partição do
    estado em regiões e Kruskal sobre os polos)
 
-## Documentos
+## Resultados
 
-`relatorios/resultados.pdf` é o documento final, na base com **sedes municipais**: árvore geodésica de
-2.277,6 km, árvore rodoviária de 2.918,6 km e os cenários de polo. O fonte fica em
-`relatorios/resultados.tex`, com as figuras `relatorios/mapa_rn_sede.tex` e `relatorios/mapa_rn_rodoviario_sede.tex`.
-
-As figuras são geradas por `scripts/gerar_mapas.py`, que substitui os dois scripts antigos de
-`relatorios/`. Com `--base sede` ele grava as figuras finais. O script lê o PBF
-do estado com `pyrosm` e usa `scipy` para a matriz rodoviária.
+Os números ficam nos notebooks, na base com **sedes municipais**: árvore geodésica de 2.277,6 km,
+árvore rodoviária de 2.918,6 km e os cenários de polo. As figuras saem de `src/graficos.py`, e os
+JSON que a página lê são gravados em `docs/data/`.
 
 ## Código e notebooks
 
@@ -35,7 +31,7 @@ do estado com `pyrosm` e usa `scipy` para a matriz rodoviária.
   custo da rede (`polos.py`), figuras (`graficos.py`) e bootstrap dos notebooks (`notebook.py`).
 - `notebooks/` — 01 árvore geradora mínima, 02 Dijkstra e A* na malha viária, 03 polos regionais.
   Rodam no Colab ou localmente; as dependências estão em `requirements.txt`.
-- `scripts/` — `gerar_mapas.py`, gerador único das figuras TikZ.
+- `scripts/` — `exportar_rotas.py`, que gera `docs/data/rotas.json` com as 8 rotas curadas.
 - `tests/` — `python -m pytest tests` confere os algoritmos contra o NetworkX, o bootstrap dos
   notebooks e a integridade dos JSON publicados em `docs/data/`.
 - `data/sedes_rn.csv` — coordenadas das 167 sedes municipais (origem e licença em `data/README.md`).
