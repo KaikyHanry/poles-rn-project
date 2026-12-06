@@ -14,6 +14,7 @@ const decimal = new Intl.NumberFormat("pt-BR", {
 const estado = {
   modo: "arvore",
   arvore: "geodesica",
+  base: "sede",
   arestas: 166,
   extras: false,
   animando: false,
@@ -221,13 +222,23 @@ function instalarTooltip(elemento, texto) {
 /* ---------------------------------------------------------------- árvore */
 
 function arestasDaArvore() {
-  return estado.arvore === "geodesica" ? dados.agm.arestas : dados.rod.agm;
+  if (estado.arvore === "rodoviaria") return dados.rod.agm;
+  return estado.base === "centroide" ? dados.agm.arestas_centroide : dados.agm.arestas;
+}
+
+function arestasComuns() {
+  if (arestasComuns.cache === undefined) {
+    const chave = (e) => (e[0] < e[1] ? `${e[0]}-${e[1]}` : `${e[1]}-${e[0]}`);
+    const sedes = new Set(dados.agm.arestas.map(chave));
+    arestasComuns.cache = dados.agm.arestas_centroide.filter((e) => sedes.has(chave(e))).length;
+  }
+  return arestasComuns.cache;
 }
 
 function desenharExtras() {
   const grupo = document.getElementById("g-extras");
   grupo.replaceChildren();
-  if (!estado.extras || estado.arvore !== "geodesica") return;
+  if (!estado.extras || estado.arvore !== "geodesica" || estado.base !== "sede") return;
 
   dados.agm.extras.forEach(([u, v]) => {
     const a = dados.sedes[u];
@@ -257,12 +268,16 @@ function atualizarArvore() {
 
   if (estado.arvore === "geodesica") {
     const desvio = estado.extras ? dados.agm.desvio_medio[dados.agm.desvio_medio.length - 1] : null;
+    const terceiro = estado.base === "centroide"
+      ? { rotulo: "Em comum", valor: `${arestasComuns()}/166`, detalhe: "mesmas ligações das sedes" }
+      : estado.extras
+        ? { rotulo: "Desvio médio", valor: decimal.format(desvio), detalhe: "12 ligações extras" }
+        : { rotulo: "Extras", valor: "0/12", detalhe: "ligações opcionais" };
     definirStats(
       { rotulo: "Comprimento", valor: km(total), detalhe: `${estado.arestas} de 166 arestas` },
-      { rotulo: "Arestas", valor: `${estado.arestas}/166`, detalhe: "ordem do Kruskal" },
-      estado.extras
-        ? { rotulo: "Desvio médio", valor: decimal.format(desvio), detalhe: "12 ligações extras" }
-        : { rotulo: "Extras", valor: "0/12", detalhe: "ligações opcionais" }
+      { rotulo: "Arestas", valor: `${estado.arestas}/166`,
+        detalhe: estado.base === "centroide" ? "centroides" : "sedes" },
+      terceiro
     );
   } else {
     definirStats(
@@ -272,9 +287,13 @@ function atualizarArvore() {
     );
   }
 
-  $("#arvore-explicacao").textContent = estado.arvore === "geodesica"
-    ? "A árvore geodésica liga as sedes pela menor distância em linha reta. Cada aresta aceita é a mais barata que não fecha ciclo; o resultado tem 2.277,6 km."
-    : "A árvore rodoviária usa os caminhos reais sobre a malha do OpenStreetMap. A soma das 166 ligações é 2.918,6 km; a união dos trechos compartilhados cai para 2.850,9 km.";
+  if (estado.arvore !== "geodesica") {
+    $("#arvore-explicacao").textContent = "A árvore rodoviária usa os caminhos reais sobre a malha do OpenStreetMap. A soma das 166 ligações é 2.918,6 km; a união dos trechos compartilhados cai para 2.850,9 km.";
+  } else if (estado.base === "centroide") {
+    $("#arvore-explicacao").textContent = "Aqui cada município é o baricentro do seu polígono, não a sede. A árvore fica em 2.365,9 km, 88,3 km mais longa que a das sedes, e 52 das 166 ligações mudam de par.";
+  } else {
+    $("#arvore-explicacao").textContent = "A árvore geodésica liga as sedes pela menor distância em linha reta. Cada aresta aceita é a mais barata que não fecha ciclo; o resultado tem 2.277,6 km.";
+  }
 }
 
 function renderArvore() {
@@ -308,7 +327,8 @@ function renderArvore() {
   $("#arvore-slider").max = String(arestas.length);
   if (estado.arestas > arestas.length) estado.arestas = arestas.length;
   $("#arvore-slider").value = estado.arestas;
-  $("#arvore-extras").disabled = estado.arvore !== "geodesica";
+  $("#arvore-extras").disabled = estado.arvore !== "geodesica" || estado.base !== "sede";
+  $("#arvore-base").hidden = estado.arvore !== "geodesica";
   desenharExtras();
   atualizarArvore();
 }
@@ -371,6 +391,16 @@ function desenharPolos() {
   $("#polos-explicacao").textContent = estado.polo === "ibge"
     ? "O IBGE usa as 11 regiões imediatas: cada município se liga ao polo mais próximo e os polos se conectam por uma árvore mínima. O custo é a soma das ligações mais a espinha."
     : `O ${nomes[estado.polo]} é um guloso: escolhe os polos um a um segundo o próprio critério. O resultado depende do ponto de partida e não garante o ótimo.`;
+
+  const variacao = dados.polos.k_centro_variacao;
+  const nota = $("#polos-variacao");
+  if (variacao && estado.polo === "centro" && estado.k === 11) {
+    nota.hidden = false;
+    nota.textContent = `Com 11 polos, o k-centro custa entre ${km(variacao.total[0])} e ${km(variacao.total[1])}, `
+      + `e o raio fica entre ${km(variacao.raio[0])} e ${km(variacao.raio[1])}, conforme o município escolhido para começar.`;
+  } else {
+    nota.hidden = true;
+  }
 
   desenharTabelaPolos();
 }
@@ -548,6 +578,19 @@ function configurarEventos() {
       estado.arvore = botao.dataset.arvore;
       estado.arestas = 166;
       $$("[data-arvore]").forEach((b) => b.classList.toggle("ativa", b === botao));
+      render();
+    });
+  });
+
+  $$("[data-base]").forEach((botao) => {
+    botao.addEventListener("click", () => {
+      estado.base = botao.dataset.base;
+      estado.arestas = 166;
+      if (estado.base === "centroide") {
+        estado.extras = false;
+        $("#arvore-extras").checked = false;
+      }
+      $$("[data-base]").forEach((b) => b.classList.toggle("ativa", b === botao));
       render();
     });
   });
