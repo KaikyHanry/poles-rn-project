@@ -223,6 +223,31 @@ function instalarTooltip(elemento, texto) {
 
 /* ---------------------------------------------------------------- árvore */
 
+function pontoDoMunicipio(indice, base = estado.base) {
+  const sede = dados.sedes[indice];
+  if (base === "centroide" && sede.centroide) {
+    return { lon: sede.centroide[0], lat: sede.centroide[1] };
+  }
+  return sede;
+}
+
+/* Na base de centroides os pontos do mapa saem da sede para o baricentro. */
+function posicionarPontos() {
+  const base = estado.modo === "arvore" ? estado.base : "sede";
+  const grupo = document.getElementById("g-sedes");
+  if (grupo) {
+    Array.from(grupo.children).forEach((circulo, indice) => {
+      const ponto = pontoDoMunicipio(indice, base);
+      circulo.setAttribute("cx", projecao.x(ponto.lon));
+      circulo.setAttribute("cy", projecao.y(ponto.lat));
+    });
+  }
+  const legenda = document.getElementById("legenda-ponto");
+  if (legenda) {
+    legenda.lastChild.textContent = base === "centroide" ? " centroide" : " sede";
+  }
+}
+
 function arestasDaArvore() {
   if (estado.arvore === "rodoviaria") return dados.rod.agm;
   return estado.base === "centroide" ? dados.agm.arestas_centroide : dados.agm.arestas;
@@ -292,7 +317,7 @@ function atualizarArvore() {
   if (estado.arvore !== "geodesica") {
     $("#arvore-explicacao").textContent = "A árvore rodoviária usa os caminhos reais sobre a malha do OpenStreetMap. A soma das 166 ligações é 2.918,6 km; a união dos trechos compartilhados cai para 2.850,9 km.";
   } else if (estado.base === "centroide") {
-    $("#arvore-explicacao").textContent = "Aqui cada município é o baricentro do seu polígono, não a sede. A árvore fica em 2.365,9 km, 88,3 km mais longa que a das sedes, e 52 das 166 ligações mudam de par.";
+    $("#arvore-explicacao").textContent = "Aqui cada município é o baricentro do seu polígono, e os pontos e as ligações são desenhados nessa posição. A árvore fica em 2.365,9 km, 88,3 km mais longa que a das sedes, e 52 das 166 ligações mudam de par.";
   } else {
     $("#arvore-explicacao").textContent = "A árvore geodésica liga as sedes pela menor distância em linha reta. Cada aresta aceita é a mais barata que não fecha ciclo; o resultado tem 2.277,6 km.";
   }
@@ -307,8 +332,8 @@ function renderArvore() {
     let elemento;
     if (estado.arvore === "geodesica") {
       const [u, v] = aresta;
-      const a = dados.sedes[u];
-      const b = dados.sedes[v];
+      const a = pontoDoMunicipio(u);
+      const b = pontoDoMunicipio(v);
       elemento = svg("line", {
         x1: projecao.x(a.lon),
         y1: projecao.y(a.lat),
@@ -601,6 +626,7 @@ function render() {
   pararAnimacao();
   limparCamadas();
   mostrarPainel();
+  posicionarPontos();
 
   if (estado.modo === "arvore") {
     renderArvore();
@@ -633,6 +659,10 @@ function configurarEventos() {
     botao.addEventListener("click", () => {
       estado.arvore = botao.dataset.arvore;
       estado.arestas = 166;
+      if (estado.arvore !== "geodesica") {
+        estado.base = "sede";
+        $$("[data-base]").forEach((b) => b.classList.toggle("ativa", b.dataset.base === "sede"));
+      }
       $$("[data-arvore]").forEach((b) => b.classList.toggle("ativa", b === botao));
       render();
     });

@@ -113,7 +113,12 @@ def test_saida_publicada():
     for nome in ("sedes.json", "agm_geodesica.json", "polos.json", "rodoviario.json",
                  "rotas.json", "tracados.json"):
         assert (saida / nome).is_file(), f"faltou docs/data/{nome}"
-    assert len(json.loads((saida / "sedes.json").read_text(encoding="utf-8"))) == 167
+    sedes = json.loads((saida / "sedes.json").read_text(encoding="utf-8"))
+    assert len(sedes) == 167
+    # o mapa da página usa o centroide quando a base é "centroides"
+    for sede in sedes:
+        assert len(sede["centroide"]) == 2
+        assert haversine((sede["lon"], sede["lat"]), sede["centroide"]) < 30
     agm = json.loads((saida / "agm_geodesica.json").read_text(encoding="utf-8"))
     assert len(agm["arestas"]) == 166
     assert len(agm["arestas_centroide"]) == 166
