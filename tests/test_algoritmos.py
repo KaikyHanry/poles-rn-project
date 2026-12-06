@@ -115,8 +115,15 @@ def test_saida_publicada():
     assert len(json.loads((saida / "sedes.json").read_text(encoding="utf-8"))) == 167
     agm = json.loads((saida / "agm_geodesica.json").read_text(encoding="utf-8"))
     assert len(agm["arestas"]) == 166
+    assert len(agm["arestas_centroide"]) == 166
     polos = json.loads((saida / "polos.json").read_text(encoding="utf-8"))
-    assert set(polos) == {"ibge", "k_mediana", "k_centro"}
+    assert set(polos) == {"ibge", "k_mediana", "k_centro", "k_centro_variacao"}
+    assert len(polos["k_mediana"]) == 30 and len(polos["k_centro"]) == 30
+    total, raio = polos["k_centro_variacao"]["total"], polos["k_centro_variacao"]["raio"]
+    assert total[0] < total[1] and raio[0] < raio[1]
+    for cenario in (polos["ibge"], polos["k_centro"][10]):
+        assert cenario["estrelas"] + cenario["espinha"] == cenario["total"]
+        assert len(cenario["arestas_espinha"]) == len(cenario["polos"]) - 1
     rodoviario = json.loads((saida / "rodoviario.json").read_text(encoding="utf-8"))
     assert len(json.loads(json.dumps(rodoviario["matriz_km"]))) == 167
 
