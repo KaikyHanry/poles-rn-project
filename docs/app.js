@@ -294,12 +294,10 @@ function atualizarArvore() {
   $("#arvore-contagem").textContent = estado.arestas;
 
   if (estado.arvore === "geodesica") {
-    const desvio = estado.extras ? dados.agm.desvio_medio[dados.agm.desvio_medio.length - 1] : null;
+    const extras = dados.agm.extras.length;
     const terceiro = estado.base === "centroide"
       ? { rotulo: "Em comum", valor: `${arestasComuns()}/166`, detalhe: "mesmas ligações das sedes" }
-      : estado.extras
-        ? { rotulo: "Desvio médio", valor: decimal.format(desvio), detalhe: "12 ligações extras" }
-        : { rotulo: "Extras", valor: "0/12", detalhe: "ligações opcionais" };
+      : { rotulo: "Extras", valor: `${estado.extras ? extras : 0}/${extras}`, detalhe: "ligações opcionais" };
     definirStats(
       { rotulo: "Comprimento", valor: km(total), detalhe: `${estado.arestas} de 166 arestas` },
       { rotulo: "Arestas", valor: `${estado.arestas}/166`,
@@ -307,10 +305,14 @@ function atualizarArvore() {
       terceiro
     );
   } else {
+    const serie = dados.rod.uniao_por_aresta;
+    const uniao = !serie ? dados.rod.uniao_km
+      : estado.arestas === 0 ? 0 : serie[estado.arestas - 1];
+    const economia = total > 0 ? Math.max(0, (1 - uniao / total) * 100) : 0;
     definirStats(
       { rotulo: "Comprimento", valor: km(total), detalhe: `${estado.arestas} de 166 arestas` },
       { rotulo: "Arestas", valor: `${estado.arestas}/166`, detalhe: "caminhos reais" },
-      { rotulo: "União", valor: km(dados.rod.uniao_km), detalhe: "2,3% menos que a soma" }
+      { rotulo: "União", valor: km(uniao), detalhe: `${decimal.format(economia)}% menos que a soma` }
     );
   }
 

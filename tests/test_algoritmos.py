@@ -132,6 +132,10 @@ def test_saida_publicada():
         assert len(cenario["arestas_espinha"]) == len(cenario["polos"]) - 1
     rodoviario = json.loads((saida / "rodoviario.json").read_text(encoding="utf-8"))
     assert len(json.loads(json.dumps(rodoviario["matriz_km"]))) == 167
+    serie = rodoviario["uniao_por_aresta"]
+    assert len(serie) == 166
+    assert serie[-1] == rodoviario["uniao_km"]
+    assert all(a <= b for a, b in zip(serie, serie[1:]))
     tracados = json.loads((saida / "tracados.json").read_text(encoding="utf-8"))
     n = tracados["n"]
     assert n == 167 and tracados["escala"] == 1000
