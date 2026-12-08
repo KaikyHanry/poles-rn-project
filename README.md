@@ -64,8 +64,8 @@ Os polígonos são do IBGE e os dados do OpenStreetMap usados no projeto seguem 
 
 ## Declaração de uso de inteligência artificial
 
-A equipe usou ferramentas de IA generativa (modelos de linguagem, em interfaces de
-chat e de assistente de código) como apoio ao trabalho, nas etapas abaixo. A IA
+A equipe usou o modelo **DeepSeek v4.1 Flash 1017** (modelo de linguagem, em
+interface de chat/assistente de código) como apoio ao trabalho, nas etapas abaixo. A IA
 não substituiu a implementação nem a revisão: todo código, texto e número
 entregue foi conferido pelos membros, reproduzido nos notebooks/testes quando
 cabível.
