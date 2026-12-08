@@ -5,7 +5,8 @@ Projeto final de DCA3702 (Algoritmos e Estrutura de Dados II, UFRN).
 **Tema:** polos regionais e rede de custo mínimo para os 167
 municípios do Rio Grande do Norte.
 
-**Link da página:** https://kaikyhanry.github.io/poles-rn-project/
+**Link da página:** https://kaikyhanry.github.io/poles-rn-project/  
+**Link do vídeo:** _a publicar_
 
 ## O problema
 
@@ -22,9 +23,15 @@ completo e responde a três perguntas:
 
 ## Resultados
 
-Os números ficam nos notebooks, na base com **sedes municipais**: árvore geodésica de 2.277,6 km,
-árvore rodoviária de 2.918,6 km e os cenários de polo. As figuras saem de `src/graficos.py`, e os
-JSON que a página lê são gravados em `docs/data/`.
+Os números finais ficam nos notebooks e na página, na base com **sedes municipais**: árvore
+geodésica de 2.277,6 km, árvore rodoviária de 2.918,6 km, união dos caminhos de 2.850,9 km e,
+para k = 11 polos, IBGE com 5.624,9 km (raio 74,3 km), k-mediana com 5.096,6 km (raio 63,0 km)
+e k-centro com 6.137,2 km (raio 66,1 km). A comparação com centroides permanece no notebook 01
+e na página apenas como sensibilidade; ela não é a base dos resultados finais.
+
+As figuras dos notebooks saem de `src/graficos.py`. Os JSON que a página lê são gravados em
+`docs/data/`; entre eles, `tracados.json` é gerado pelo notebook 02 a partir de `src/rotas.py`
+e guarda o traçado do menor caminho para todos os pares de sedes, usado na consulta livre.
 
 ## Página
 
@@ -51,10 +58,13 @@ build: `cd docs && python3 -m http.server 8000` reproduz a mesma página localme
 
 | Arquivo | O que é | Como foi obtido |
 | --- | --- | --- |
+| `data/sedes_rn.csv` | Latitude e longitude das 167 sedes municipais | Base comunitária `kelvins/municipios-brasileiros`, licença MIT; detalhes em `data/README.md` |
 | `data/rn_municipios_ibge.json` | 167 municípios e as regiões geográficas imediatas | API de localidades do IBGE, em 03/12/2026 |
 | `data/rn_malhas_municipios.json` | Polígonos municipais, qualidade intermediária | API de malhas do IBGE, em 03/12/2026 |
+| `data/rn-latest.osm.pbf` | Malha viária do RN (cerca de 23 MB, não versionado) | OpenStreetMap (ODbL); baixado por `src/rede_viaria.py` se faltar |
 
-Os polígonos são do IBGE e os dados do OpenStreetMap usados no projeto seguem a licença ODbL.
+Os polígonos são do IBGE, as sedes seguem a licença MIT (`data/LICENSE-sedes.txt`) e os dados do
+OpenStreetMap usados no projeto seguem a licença ODbL.
 
 ## Membros
 
@@ -75,8 +85,9 @@ cabível.
 | Estrutura do repositório | Sugestões de organização de pastas, separação entre código (`src/`), notebooks, dados (`data/`) e página publicada (`docs/`, raiz do GitHub Pages) | Leitura direta do que foi implementado, com alterações manuais quando necessário. |
 | Discussão de ideias e modelagem | Brainstorm e comparação de alternativas: grafo completo das sedes × grafo viário completo, sede × centroide do polígono, linha reta × caminho pela malha | Debate entre os membros e conferência com o enunciado e os dados |
 | Implementação e revisão de código | Apoio para escrever e revisar Kruskal, Prim, Dijkstra, A* e Dijkstra de múltiplas origens, além de scripts de exportação e da página estática | Testes (`pytest`), comparação com implementações de referência (NetworkX) e leitura do código |
-| Depuração e conferência| Rodadas de revisão de código e de consistência teórica | Análise crítica do que a LLM apontou como erro e/ou algo a ser incremetado/corrigido|
+| Depuração e conferência | Rodadas de revisão de código e de consistência teórica | Análise crítica do que a IA apontou como erro e/ou algo a ser incrementado/corrigido |
 | Documentação | Apoio para redigir README | Leitura final pelos membros antes da entrega |
+| Vídeo | Não foi utilizada na gravação nem na edição do vídeo | Vídeo apresentado pela equipe; ver link no topo do README |
 
 ### Exemplos de pedidos típicos feitos à IA
 
