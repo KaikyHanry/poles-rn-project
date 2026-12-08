@@ -87,7 +87,7 @@ cabível.
 | Implementação e revisão de código | Apoio para escrever e revisar Kruskal, Prim, Dijkstra, A* e Dijkstra de múltiplas origens, além de scripts de exportação e da página estática | Testes (`pytest`), comparação com implementações de referência (NetworkX) e leitura do código |
 | Depuração e conferência | Rodadas de revisão de código e de consistência teórica | Análise crítica do que a IA apontou como erro e/ou algo a ser incrementado/corrigido |
 | Documentação | Apoio para redigir README | Leitura final pelos membros antes da entrega |
-| Vídeo | Não foi utilizada na gravação nem na edição do vídeo | Vídeo apresentado pela equipe; ver link no topo do README |
+| Vídeo | Não foi utilizada na gravação nem na edição do vídeo
 
 ### Exemplos de pedidos típicos feitos à IA
 
