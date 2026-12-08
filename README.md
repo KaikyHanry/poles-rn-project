@@ -58,17 +58,37 @@ Os polígonos são do IBGE e os dados do OpenStreetMap usados no projeto seguem 
 
 ## Membros
 
-| Nome | Matrícula | Participação |
-| --- | --- | --- |
-| Felipe Rocha Silva | — | — |
-| Kaiky Hanry Alencar Fernandes | — | — |
-| Ankier Jose Barreira Lima | — | — |
+- Felipe Rocha Silva
+- Kaiky Hanry Alencar Fernandes
+- Ankier Jose Barreira Lima
 
 ## Declaração de uso de inteligência artificial
 
-| Modelo | Etapa | Tipo de pedido | Revisão |
-| --- | --- | --- | --- |
-| Deepseek v4.1 Flash | Organização e documentação| Revisões organização de `src/` e dos notebooks, correção do rótulo do k-centro no notebook 03, unificação do carregador do PBF e testes de integridade | Leitura dos diffs e dos relatórios pelos membros |
+A equipe usou ferramentas de IA generativa (modelos de linguagem, em interfaces de
+chat e de assistente de código) como apoio ao trabalho, nas etapas abaixo. A IA
+não substituiu a implementação nem a revisão: todo código, texto e número
+entregue foi conferido pelos membros, reproduzido nos notebooks/testes quando
+cabível.
 
-Usos adicionais de IA pela equipe devem ser acrescentados à tabela antes da entrega, com modelo,
-etapa, tipo de pedido e forma de revisão.
+| Etapa | Como a IA foi usada | Forma de revisão |
+| --- | --- | --- |
+| Estrutura do repositório | Sugestões de organização de pastas, separação entre código (`src/`), notebooks, dados (`data/`) e página publicada (`docs/`, raiz do GitHub Pages) | Leitura direta do que foi implementado, com alterações manuais quando necessário. |
+| Discussão de ideias e modelagem | Brainstorm e comparação de alternativas: grafo completo das sedes × grafo viário completo, sede × centroide do polígono, linha reta × caminho pela malha | Debate entre os membros e conferência com o enunciado e os dados |
+| Implementação e revisão de código | Apoio para escrever e revisar Kruskal, Prim, Dijkstra, A* e Dijkstra de múltiplas origens, além de scripts de exportação e da página estática | Testes (`pytest`), comparação com implementações de referência (NetworkX) e leitura do código |
+| Depuração e conferência| Rodadas de revisão de código e de consistência teórica | Análise crítica do que a LLM apontou como erro e/ou algo a ser incremetado/corrigido|
+| Documentação | Apoio para redigir README | Leitura final pelos membros antes da entrega |
+
+### Exemplos de pedidos típicos feitos à IA
+
+- "Quero organizar a estrutura do repositório, código em `src/`, notebooks, dados
+  e a página do GitHub Pages em `docs/`."
+- "Faz sentido rodar Kruskal direto na malha viária, com 2,5 milhões de arcos e
+  mão única, ou é melhor primeiro calcular os caminhos mínimos entre as sedes?"
+- "Explique por que uma AGM não funciona em grafo dirigido e o que muda se eu
+  usar o menor dos dois sentidos entre cada par de sedes."
+- "Compare sede e centroide como ponto que representa o município: qual usar e
+  como justificar essa decisão no trabalho?"
+- "Ajude a implementar/revisar Dijkstra de múltiplas origens para ligar cada
+  município ao polo mais próximo pela estrada."
+- "Escreva um README direto e objetivo, com problema, resultados, código, dados,
+  membros e declaração de IA, sem inventar o que cada integrante fez."
