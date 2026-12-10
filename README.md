@@ -6,7 +6,7 @@ Projeto final de DCA3702 (Algoritmos e Estrutura de Dados II, UFRN).
 municípios do Rio Grande do Norte.
 
 **Link da página:** https://kaikyhanry.github.io/poles-rn-project/  
-**Link do vídeo:** _a publicar_
+**Link do vídeo:** https://youtu.be/C9dFpX9QKYw
 
 ## O problema
 
