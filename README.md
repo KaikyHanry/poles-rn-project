@@ -68,9 +68,11 @@ OpenStreetMap usados no projeto seguem a licença ODbL.
 
 ## Membros
 
-- Felipe Rocha Silva
-- Kaiky Hanry Alencar Fernandes
-- Ankier Jose Barreira Lima
+| Membro | Contribuições |
+| --- | --- |
+| Ankier Jose Barreira Lima | Pesquisa e estudo da aplicação do tema, busca pelos dados do IBGE e do OSM e notebook 01 |
+| Kaiky Hanry Alencar Fernandes | Notebooks 01 e 02 e estruturação do repositório |
+| Felipe Rocha Silva | Notebook 03, edição do vídeo, página e README |
 
 ## Declaração de uso de inteligência artificial
 
